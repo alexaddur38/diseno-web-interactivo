@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Portfolio de Arte Visual: Fotografía Creativa e Ilustración Digital. Una experiencia inmersiva que fusiona lo analógico y lo digital.">
+    <title>Estudio Visual | Portfolio Creativo</title>
+    
+    <!-- Preload de fuentes críticas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <!-- GSAP para motion refinado (CDN confiable) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js" defer></script>
+    <!-- Lenis para scroll suave (opcional pero recomendado para sensación premium) -->
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js" defer></script>
+
+    <style>
+        /* 
+         * DESIGN SYSTEM & TOKENS
+         * Basado en la atmósfera "Mineral & Luz Difusa"
+         */
+        :root {
+            /* Paleta de Colores - Atmósfera Mineral */
+            --surface-primary: #F2F0EB; /* Piedra Caliza / Hueso Cálido */
+            --surface-secondary: #E6E2D6; /* Tono ligeramente más oscuro para contraste sutil */
+            --surface-accent: #D8D4C5; /* Para hovers o elementos destacados */
+            
+            --text-primary: #2A2925; /* Carbón suave, no negro puro */
+            --text-muted: #5C5952; /* Gris cálido para textos secundarios */
+            --text-light: #F2F0EB; /* Para overlays oscuros */
+            
+            --border-subtle: rgba(42, 41, 37, 0.1);
+            
+            /* Tipografía */
+            --font-display: 'Cormorant Garamond', serif; /* Editorial, elegante */
+            --font-body: 'Inter', sans-serif; /* Legibilidad técnica */
+            
+            /* Espaciado (Escala 4px base) */
+            --space-xs: 0.5rem;
+            --space-sm: 1rem;
+            --space-md: 2rem;
+            --space-lg: 4rem;
+            --space-xl: 8rem;
+            --space-xxl: 12rem;
+            
+            /* Transiciones */
+            --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+            --duration-slow: 1.2s;
+            --duration-medium: 0.6s;
+            --duration-fast: 0.3s;
+        }
+
+        /* RESET & BASE */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth; /* Fallback si JS falla */
+            background-color: var(--surface-primary);
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--font-body);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-color: var(--surface-primary);
+            /* Textura de papel sutil generada con CSS */
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
+        }
+
+        /* TIPOGRAFÍA */
+        h1, h2, h3, h4 {
+            font-family: var(--font-display);
+            font-weight: 400;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 8vw, 6rem);
+            margin-bottom: var(--space-md);
+        }
+
+        h2 {
+            font-size: clamp(2rem, 5vw, 4rem);
+            margin-bottom: var(--space-sm);
+        }
+
+        p {
+            font-size: clamp(1rem, 1.2vw, 1.125rem);
+            color: var(--text-muted);
+            max-width: 65ch;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+            transition: opacity var(--duration-fast) ease;
+        }
+
+        a:hover {
+            opacity: 0.7;
+        }
+
+        /* UTILIDADES DE ACCESIBILIDAD */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* HEADER / NAV */
+        .site-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: var(--space-md) var(--space-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            mix-blend-mode: difference; /* Garantiza legibilidad sobre cualquier fondo */
+            color: #fff; /* Se invierte por el mix-blend-mode */
+            pointer-events: none; /* Deja pasar clicks al contenido si es necesario */
+        }
+
+        .site-header > * {
+            pointer-events: auto;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.03em;
+        }
+
+        .nav-trigger {
+            font-family: var(--font-body);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .nav-trigger::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: currentColor;
+            transition: width var(--duration-medium) var(--ease-out-expo);
+        }
+
+        .nav-trigger:hover::after {
+            width: 100%;
+        }
+
+        /* HERO SECTION */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: var(--space-xxl) var(--space-lg) var(--space-xl);
+            position: relative;
+        }
+
+        .hero-intro {
+            margin-bottom: var(--space-lg);
+            opacity: 0; /* Animado con GSAP */
+            transform: translateY(30px);
+        }
+
+        .hero-title span {
+            display: block;
+            font-style: italic;
+            color: var(--text-muted);
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: var(--space-lg);
+            left: var(--space-lg);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            opacity: 0;
+            animation: fadeIn 1s var(--ease-out-expo) 1.5s forwards;
+        }
+
+        /* GALERÍA ASIMÉTRICA (GRID DINÁMICO) */
+        .gallery-section {
+            padding: var(--space-xl) var(--space-lg);
+        }
+
+        .section-header {
+            margin-bottom: var(--space-xl);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-top: 1px solid var(--border-subtle);
+            padding-top: var(--space-md);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: var(--space-md);
+            width: 100%;
+        }
+
+        .project-item {
+            grid-column: span 12;
+            margin-bottom: var(--space-xxl);
+            position: relative;
+            cursor: pointer;
+            opacity: 0; /* Animado con ScrollTrigger */
+            transform: translateY(50px);
+        }
+
+        /* Variaciones de Layout Asimétrico */
+        @media (min-width: 768px) {
+            .project-item.large {
+                grid-column: span 8;
+                grid-row: span 2;
+            }
+            
+            .project-item.medium {
+                grid-column: span 6;
+            }
+
+            .project-item.tall {
+                grid-column: span 4;
+                grid-row: span 2;
+            }
+
+            .project-item.wide {
+                grid-column: span 10;
+                grid-column-start: 2;
+            }
+            
+            /* Desplazamientos para romper la cuadrícula */
+            .project-item.shift-right {
+                margin-left: 15%;
+            }
+            
+            .project-item.shift-left {
+                margin-right: 15%;
+            }
+        }
+
+        .project-media {
+            width: 100%;
+            height: 0;
+            padding-bottom: 125%; /* Aspect Ratio vertical por defecto */
+            background-color: var(--surface-secondary);
+            position: relative;
+            overflow: hidden;
+            border-radius: 2px;
+            transition: transform var(--duration-slow) var(--ease-out-expo);
+        }
+
+        .project-item.wide .project-media {
+            padding-bottom: 66.66%; /* 3:2 Horizontal */
+        }
+        
+        .project-item.tall .project-media {
+            padding-bottom: 150%; /* Vertical estrecho */
+        }
+
+        .project-media img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: scale var(--duration-slow) var(--ease-out-expo);
+            filter: grayscale(20%) contrast(95%); /* Estilo editorial inicial */
+        }
+
+        .project-item:hover .project-media img {
+            scale: 1.05;
+            filter: grayscale(0%) contrast(100%);
+        }
+
+        .project-info {
+            margin-top: var(--space-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            border-bottom: 1px solid transparent;
+            padding-bottom: var(--space-xs);
+            transition: border-color var(--duration-fast);
+        }
+
+        .project-item:hover .project-info {
+            border-bottom-color: var(--text-primary);
+        }
+
+        .project-title {
+            font-size: 1.5rem;
+            font-family: var(--font-display);
+        }
+
+        .project-category {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        /* ABOUT / MANIFIESTO */
+        .manifesto-section {
+            padding: var(--space-xxl) var(--space-lg);
+            background-color: var(--surface-secondary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .manifesto-content {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .manifesto-text {
+            font-family: var(--font-display);
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+            line-height: 1.3;
+            color: var(--text-primary);
+        }
+
+        .manifesto-text em {
+            font-style: italic;
+            color: var(--text-muted);
+        }
+
+        /* FOOTER */
+        .site-footer {
+            padding: var(--space-xl) var(--space-lg);
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: var(--space-md);
+        }
+
+        .contact-link {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 5vw, 4rem);
+            display: block;
+            margin-bottom: var(--space-md);
+            transition: color var(--duration-fast);
+        }
+        
+        .contact-link:hover {
+            color: var(--text-muted);
+            opacity: 1;
+        }
+
+        .footer-meta {
+            display: flex;
+            gap: var(--space-md);
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        /* ANIMACIONES KEYFRAMES (Fallback) */
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* RESPONSIVE ADJUSTMENTS */
+        @media (max-width: 767px) {
+            :root {
+                --space-lg: 1.5rem;
+                --space-xl: 4rem;
+                --space-xxl: 6rem;
+            }
+            
+            .gallery-grid {
+                gap: var(--space-lg);
+            }
+            
+            .project-item {
+                margin-bottom: var(--space-xl);
+            }
+            
+            .project-item.shift-right, 
+            .project-item.shift-left {
+                margin-left: 0;
+                margin-right: 0;
+            }
+            
+            .site-header {
+                padding: var(--space-md) var(--space-lg);
+            }
+        }
+
+        /* PREFERS REDUCED MOTION */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+            
+            .project-item {
+                opacity: 1;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Semántico -->
+    <header class="site-header">
+        <a href="#" class="logo" aria-label="Inicio">Estudio Visual</a>
+        <button class="nav-trigger" aria-label="Ver proyectos completos">Proyectos</button>
+    </header>
+
+    <main>
+        <!-- Hero Section: Introducción Narrativa -->
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="hero-intro">
+                <p style="text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.75rem; margin-bottom: var(--space-sm);">Portfolio Selecto</p>
+                <h1 id="hero-title" class="hero-title">
+                    Entre la luz<br>
+                    <span>y la materia digital</span>
+                </h1>
+                <p>
+                    Exploración visual donde la fotografía creativa converge con la ilustración digital. 
+                    Un espacio híbrido diseñado para narrar historias que trascienden el medio.
+                </p>
+            </div>
+            <div class="scroll-indicator">Deslizar para explorar</div>
+        </section>
+
+        <!-- Galería Principal: Grid Asimétrico -->
+        <section class="gallery-section" aria-labelledby="gallery-title">
+            <div class="section-header">
+                <h2 id="gallery-title">Selección Reciente</h2>
+                <p style="max-width: 300px; text-align: right;">Una curaduría de trabajos experimentales que desafían la frontera entre lo capturado y lo creado.</p>
+            </div>
+
+            <div class="gallery-grid">
+                
+                <!-- Proyecto 1: Grande, Horizontal (Fotografía Creativa) -->
+                <article class="project-item wide shift-right">
+                    <a href="#project-1" aria-label="Ver proyecto: Ecos de Silicio">
+                        <div class="project-media">
+                            <!-- Placeholder con dirección de arte: Tono azulado, neblina, estructura geométrica difusa -->
+                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='533' viewBox='0 0 800 533'%3E%3Crect fill='%23D8D4C5' width='800' height='533'/%3E%3Ccircle cx='400' cy='266' r='150' fill='%23B0ACA0' opacity='0.5'/%3E%3Crect x='200' y='100' width='400' height='300' fill='none' stroke='%238C8980' stroke-width='2' opacity='0.3'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='serif' font-size='24' fill='%235C5952' opacity='0.4'%3EImagen: Atmósfera Etérea%3C/text%3E%3C/svg%3E" 
+                                 alt="Composición fotográfica abstracta con tonos fríos y formas geométricas difusas" 
+                                 loading="lazy">
+                        </div>
+                        <div class="project-info">
+                            <h3 class="project-title">Ecos de Silicio</h3>
+                            <span class="project-category">Fotografía Creativa</span>
+                        </div>
+                    </a>
+                </article>
+
+                <!-- Proyecto 2: Tall, Vertical (Ilustración Digital) -->
+                <article class="project-item tall">
+                    <a href="#project-2" aria-label="Ver proyecto: Anatomía de un Sueño">
+                        <div class="project-media">
+                            <!-- Placeholder: Tonos cálidos, trazo orgánico, textura de papel -->
+                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='600' viewBox='0 0 400 600'%3E%3Crect fill='%23E6E2D6' width='400' height='600'/%3E%3Cpath d='M100,500 Q200,100 300,500' fill='none' stroke='%23A69F90' stroke-width='3' opacity='0.6'/%3E%3Ccircle cx='200' cy='300' r='50' fill='%23C4BFB0' opacity='0.4'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='serif' font-size='24' fill='%235C5952' opacity='0.4'%3EIlustración: Orgánico%3C/text%3E%3C/svg%3E" 
+                                 alt="Ilustración digital vertical con trazos orgánicos y paleta de tierra" 
+                                 loading="lazy">
+                        </div>
+                        <div class="project-info">
+                            <h3 class="project-title">Anatomía de un Sueño</h3>
+                            <span class="project-category">Ilustración Digital</span>
+                        </div>
+                    </a>
+                </article>
+
+                <!-- Proyecto 3: Medium, Cuadrado (Mixto) -->
+                <article class="project-item medium shift-left">
+                    <a href="#project-3" aria-label="Ver proyecto: Interferencias">
+                        <div class="project-media">
+                            <!-- Placeholder: Alto contraste, glitch art sutil, mezcla de foto y vector -->
+                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'%3E%3Crect fill='%23D0CCC0' width='600' height='600'/%3E%3Crect x='100' y='100' width='400' height='400' fill='%232A2925' opacity='0.1'/%3E%3Cline x1='0' y1='300' x2='600' y2='300' stroke='%235C5952' stroke-width='1' opacity='0.2'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='24' fill='%235C5952' opacity='0.4'%3EMixto: Glitch Suave%3C/text%3E%3C/svg%3E" 
+                                 alt="Obra mixta con interferencias visuales y alto contraste" 
+                                 loading="lazy">
+                        </div>
+                        <div class="project-info">
+                            <h3 class="project-title">Interferencias</h3>
+                            <span class="project-category">Técnica Mixta</span>
+                        </div>
+                    </a>
+                </article>
+
+                 <!-- Proyecto 4: Large, Vertical (Fotografía de Estudio) -->
+                 <article class="project-item large">
+                    <a href="#project-4" aria-label="Ver proyecto: Estática">
+                        <div class="project-media">
+                            <!-- Placeholder: Retrato conceptual, iluminación dramática, fondo neutro -->
+                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='750' viewBox='0 0 600 750'%3E%3Crect fill='%23EAE6DB' width='600' height='750'/%3E%3Cellipse cx='300' cy='375' rx='150' ry='200' fill='%23Ccc8b8' opacity='0.5'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='serif' font-size='24' fill='%235C5952' opacity='0.4'%3EFoto: Retrato Conceptual%3C/text%3E%3C/svg%3E" 
+                                 alt="Fotografía de estudio con iluminación dramática y composición minimalista" 
+                                 loading="lazy">
+                        </div>
+                        <div class="project-info">
+                            <h3 class="project-title">Estática</h3>
+                            <span class="project-category">Fotografía de Estudio</span>
+                        </div>
+                    </a>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- Manifiesto / About -->
+        <section class="manifesto-section" aria-labelledby="manifesto-title">
+            <div class="manifesto-content">
+                <h2 id="manifesto-title" class="sr-only">Manifiesto Artístico</h2>
+                <p class="manifesto-text">
+                    "No busco capturar la realidad tal como es, sino <em>como se siente</em> cuando la memoria y la imaginación colisionan. 
+                    Mi trabajo es el puente entre el obturador y el píxel."
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div>
+                <p style="margin-bottom: var(--space-sm); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em;">¿Hablamos?</p>
+                <a href="mailto:hola@estudiovisual.com" class="contact-link">hola@estudiovisual.com</a>
+            </div>
+            <div class="footer-meta">
+                <span>© 2024 Estudio Visual</span>
+                <span>Madrid — Global</span>
+                <a href="#" style="text-decoration: underline;">Instagram</a>
+                <a href="#" style="text-decoration: underline;">Behance</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts de Lógica y Motion -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 1. Inicialización de Lenis (Smooth Scroll)
+            // Solo si el dispositivo no prefiere movimiento reducido
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            if (!prefersReducedMotion) {
+                const lenis = new Lenis({
+                    duration: 1.2,
+                    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Easing exponencial suave
+                    direction: 'vertical',
+                    gestureDirection: 'vertical',
+                    smooth: true,
+                    mouseMultiplier: 1,
+                    smoothTouch: false,
+                    touchMultiplier: 2,
+                });
+
+                function raf(time) {
+                    lenis.raf(time);
+                    requestAnimationFrame(raf);
+                }
+                requestAnimationFrame(raf);
+                
+                // Conectar Lenis con ScrollTrigger de GSAP si existe
+                if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+                    gsap.registerPlugin(ScrollTrigger);
+                    
+                    // Sincronizar ScrollTrigger con Lenis
+                    lenis.on('scroll', ScrollTrigger.update);
+                    
+                    gsap.ticker.add((time) => {
+                        lenis.raf(time * 1000);
+                    });
+                    
+                    gsap.ticker.lagSmoothing(0);
+                }
+            }
+
+            // 2. Animaciones de Entrada (GSAP)
+            if (typeof gsap !== 'undefined') {
+                const tl = gsap.timeline();
+
+                // Hero Reveal
+                tl.to('.hero-intro', {
+                    opacity: 1,
+                    y: 0,
+                    duration: 1.5,
+                    ease: 'power3.out',
+                    delay: 0.2
+                });
+
+                // Gallery Items Stagger (Revelado progresivo al hacer scroll)
+                gsap.utils.toArray('.project-item').forEach((item, i) => {
+                    gsap.to(item, {
+                        scrollTrigger: {
+                            trigger: item,
+                            start: 'top 85%', // Inicia cuando el top del elemento llega al 85% del viewport
+                            toggleActions: 'play none none reverse',
+                        },
+                        opacity: 1,
+                        y: 0,
+                        duration: 1.2,
+                        ease: 'power3.out',
+                        delay: i % 2 === 0 ? 0 : 0.1 // Pequeño stagger alternado para ritmo
+                    });
+                });
+
+                // Parallax Sutil en Imágenes
+                gsap.utils.toArray('.project-media img').forEach((img) => {
+                    gsap.fromTo(img, 
+                        { scale: 1.1 },
+                        {
+                            scale: 1,
+                            scrollTrigger: {
+                                trigger: img.parentElement,
+                                start: 'top bottom',
+                                end: 'bottom top',
+                                scrub: true
+                            },
+                            ease: 'none'
+                        }
+                    );
+                });
+                
+                // Manifiesto Fade In
+                gsap.from('.manifesto-text', {
+                    scrollTrigger: {
+                        trigger: '.manifesto-section',
+                        start: 'top 75%',
+                    },
+                    opacity: 0,
+                    y: 30,
+                    duration: 1.5,
+                    ease: 'power2.out'
+                });
+            } else {
+                // Fallback si GSAP no carga: mostrar todo inmediatamente
+                document.querySelectorAll('.project-item, .hero-intro').forEach(el => {
+                    el.style.opacity = '1';
+                    el.style.transform = 'none';
+                });
+            }
+        });
+    </script>
+</body>
+</html>
